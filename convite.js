@@ -14,16 +14,11 @@ const U=a=>'https://www.youtube.com/embed/'+CONFIG.musicId+'?playsinline=1&rel=0
 $('yt').src=U(false);
 $('music').onclick=()=>$('mus').scrollIntoView({behavior:'smooth'});
 $('open').onclick=()=>{$('cover').classList.add('hide');$('yt').src=U(true)};
-function renderGifts(){const g=guest();$('gifts').hidden=!g;if(!g)return;const me=slug(g);
- $('gl').innerHTML=GIFTS.filter(([id])=>!P[id]||P[id].by===me).map(([id,n])=>P[id]?'<li class="m">✓ '+n+'<button class="sm" data-u="'+id+'">Desmarcar</button></li>':'<li>'+n+'<button class="sm" data-c="'+id+'">Vou levar</button></li>').join('')}
+function renderGifts(){}
 async function refresh(){try{[R,P]=await Promise.all([Store.list('rsvp'),Store.list('gifts')]);status();renderGifts()}catch(e){}}
 async function save(s){const g=guest();if(!g)return;$('yes').disabled=$('no').disabled=true;$('rmsg').textContent='Salvando...';
  try{await Store.set('rsvp',slug(g),{name:g,status:s,ts:Date.now()});R[slug(g)]={status:s};status()}catch(e){$('rmsg').textContent='Não foi possível confirmar agora ('+(e&&e.message?e.message.slice(0,90):'sem conexão')+'). Tente novamente.'}
  $('yes').disabled=$('no').disabled=false}
 $('yes').onclick=()=>save('yes');$('no').onclick=()=>save('no');
-$('gl').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const g=guest();if(!g)return;const me=slug(g);
- try{if(b.dataset.c){const s=await Store.get('gifts',b.dataset.c);if(s&&s.by!==me){$('gmsg').textContent='Esse item acabou de ser marcado por outra pessoa.';await refresh();return}
-   await Store.set('gifts',b.dataset.c,{by:me,name:g,ts:Date.now()});$('gmsg').textContent='Obrigado! ♥'}
-  else{const s=await Store.get('gifts',b.dataset.u);if(s&&s.by===me)await Store.del('gifts',b.dataset.u);$('gmsg').textContent=''}
-  await refresh()}catch(x){$('gmsg').textContent='Não foi possível registrar agora. Tente novamente.'}};
+$('cpix').onclick=()=>{const t='06224233390';(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{$('cpix').textContent='Chave copiada!'}).catch(()=>{$('gmsg').textContent='Chave Pix: 062.242.333-90'})};
 window.addEventListener('hashchange',setup);setup();refresh();setInterval(refresh,20000);
